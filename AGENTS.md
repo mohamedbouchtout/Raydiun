@@ -29,6 +29,18 @@ Build **Raydiun** (working name), an offline-first iPhone + Apple Watch strength
 - Visualization: Swift Charts for iPhone progress; accessible labels and Dynamic Type.
 - Python ML research: `ml/` with pinned environment, scripts, reproducible splits, model evaluation and Core ML export. Dataset coverage must be **maximized experimentally, not assumed**: audit all eligible class labels, create a coverage matrix, train and measure per class, and gate automatic logging per validated class.
 
+## Xcode MCP and agent skills
+
+- Use Apple’s Xcode MCP bridge for Apple API lookups and SwiftUI previews when available. Codex reads the `xcode` server from [the project configuration](.codex/config.toml). For another MCP-capable agent, use the same local stdio command, `xcrun mcpbridge`. The bridge runs on the development Mac. [Apple’s external agent setup guide](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
+- Open `Raydiun.xcodeproj` in Xcode and enable external-agent access in Xcode’s Intelligence settings. In Codex, run `codex mcp get xcode` from the repository root to check registration. Verify the live connection by using the bridge to list open Xcode windows and locating Raydiun. If the bridge is unavailable, continue with Apple’s documentation, the installed SDK, Simulator, and the build commands below. Report which checks actually ran.
+- Inspect the active agent’s skill catalog and read the instructions for skills relevant to the task. Use an Apple-platform UI or accessibility skill when the host provides one. In Codex, use `openai-docs` for Codex MCP configuration questions and `plugin-management:plugin-management` for plugin discovery. Agents without those skills can follow the bridge setup and design workflow here.
+
+## Apple interface design
+
+1. Before changing a screen, consult the guidance for its platform and interaction. Check API availability against Raydiun’s deployment targets using Xcode documentation search and the installed SDK. [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+2. Reuse an existing Raydiun pattern first. The iPhone template editor in `iOS/Features/Templates/WorkoutTemplatesView.swift` demonstrates native forms, pickers, and steppers. The Watch entry point in `Watch/App/RaydiunWatchApp.swift` demonstrates list navigation. Prefer standard SwiftUI controls, system text styles, and SF Symbols. Introduce a custom control only when the interaction requires behavior the system control cannot provide.
+3. Inspect the changed screen in a SwiftUI preview or Simulator at default and larger Dynamic Type sizes. For Watch layouts, check the 40 mm SE (2nd generation) size. Verify that primary actions remain reachable and that VoiceOver labels describe the action or workout value. Record the device or preview configuration used alongside the relevant build and test evidence.
+
 ## Architecture boundaries
 - `Shared/Domain/`: platform-agnostic domain types, state machine, algorithms, contracts. No UI, `HealthKit`, `CoreMotion`, or platform-specific dependencies in pure unit-test modules.
 - `iOS/`: SwiftUI screens, iPhone persistence, planning, charts and sync adapter.
